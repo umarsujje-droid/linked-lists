@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <title>Ultimate Linked List Visualizer</title>
+    <style>
+        body {
+            margin: 0;
+            font-family: Arial, sans-serif;
+            background: linear-gradient(135deg, #0f172a, #1e293b);
+            color: white;
+            text-align: center;
+        }
+
+        h1 {
+            margin-top: 20px;
+        }
+
+        .controls {
+            margin: 20px;
+        }
+
+        input {
+            padding: 8px;
+            width: 120px;
+            border-radius: 5px;
+            border: none;
+            font-size: 16px;
+        }
+
+        button,
+        select {
+            padding: 8px 12px;
+            margin: 5px;
+            border: none;
+            border-radius: 6px;
+            cursor: pointer;
+            font-weight: bold;
+            background: #2563eb;
+            color: white;
+            transition: 0.3s;
+        }
+
+        button:hover {
+            background: #1d4ed8;
+        }
+
+        .container {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            min-height: 120px;
+            margin-top: 30px;
+        }
+
+        .node {
+            display: flex;
+            align-items: center;
+            margin: 10px;
+            transition: transform 0.4s, background 0.4s;
+        }
+
+        .box {
+            padding: 15px 20px;
+            background: #22c55e;
+            border-radius: 10px;
+            font-weight: bold;
+            font-size: 18px;
+            cursor: grab;
+            transition: 0.3s;
+        }
+
+        .box:hover {
+            transform: scale(1.1);
+        }
+
+        .arrow {
+            margin: 0 10px;
+            font-size: 24px;
+        }
+
+        .highlight {
+            background: #facc15 !important;
+            transform: scale(1.2);
+        }
+
+        .traverse {
+            background: #ef4444 !important;
+        }
+
+        .panel {
+            width: 90%;
+            margin: 20px auto;
+            background: #1e293b;
+            padding: 15px;
+            border-radius: 10px;
+            text-align: left;
+        }
+
+        .fade-in {
+            animation: fadeIn 0.5s ease forwards;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(-15px);
+            }
+
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <h1>🚀 Ultimate Linked List Visualizer</h1>
+
+    <div class="controls">
+        <input type="number" id="valueInput" placeholder="Value">
+        <button onclick="appendNode()">Append</button>
+        <button onclick="prependNode()">Prepend</button>
+        <button onclick="deleteNode()">Delete</button>
+        <button onclick="searchNode()">Search</button>
+        <button onclick="reverseList()">Reverse</button>
+        <button onclick="sortList()">Sort</button>
+        <button onclick="stepTraversal()">Step Traverse</button>
+
+        <select id="listType" onchange="renderList()">
+            <option value="singly">Singly</option>
+            <option value="doubly">Doubly</option>
+            <option value="circular">Circular</option>
+        </select>
+    </div>
+
+    <div class="container" id="listContainer"></div>
+
+    <div class="panel">
+        <h3>📘 Algorithm Explanation Panel</h3>
+        <p id="explanation">Operations explanation will appear here.</p>
+    </div>
+
+    <script>
+        let list = [];
+        let dragIndex = null;
+
+        function explain(text) {
+            document.getElementById("explanation").innerText = text;
+        }
+
+        function renderList(highlightValue = null) {
+            const container = document.getElementById("listContainer");
+            container.innerHTML = "";
+            const type = document.getElementById("listType").value;
+
+            list.forEach((value, index) => {
+                const nodeDiv = document.createElement("div");
+                nodeDiv.className = "node fade-in";
+
+                const box = document.createElement("div");
+                box.className = "box";
+                box.draggable = true;
+                box.textContent = value;
+
+                if (value === highlightValue)
+                    box.classList.add("highlight");
+
+                box.ondragstart = () => dragIndex = index;
+                box.ondragover = (e) => e.preventDefault();
+                box.ondrop = () => {
+                    const temp = list[dragIndex];
+                    list[dragIndex] = list[index];
+                    list[index] = temp;
+                    renderList();
+                };
+
+                nodeDiv.appendChild(box);
+
+                if (index !== list.length - 1) {
+                    const arrow = document.createElement("div");
+                    arrow.className = "arrow";
+                    arrow.textContent = type === "doubly" ? "⇄" : "→";
+                    nodeDiv.appendChild(arrow);
+                }
+
+                if (type === "circular" && index === list.length - 1) {
+                    const arrow = document.createElement("div");
+                    arrow.className = "arrow";
+                    arrow.textContent = "↺";
+                    nodeDiv.appendChild(arrow);
+                }
+
+                container.appendChild(nodeDiv);
+            });
+        }
+
+        function getInput() {
+            const input = document.getElementById("valueInput");
+            const val = parseInt(input.value);
+            input.value = "";
+            return val;
+        }
+
+        function appendNode() {
+            const val = getInput();
+            if (!isNaN(val)) {
+                list.push(val);
+                explain("Append: Insert node at end of list.");
+                renderList();
+            }
+        }
+
+        function prependNode() {
+            const val = getInput();
+            if (!isNaN(val)) {
+                list.unshift(val);
+                explain("Prepend: Insert node at beginning of list.");
+                renderList();
+            }
+        }
+
+        function deleteNode() {
+            const val = getInput();
+            const index = list.indexOf(val);
+            if (index !== -1) {
+                list.splice(index, 1);
+                explain("Delete: Remove first occurrence of value.");
+                renderList();
+            } else alert("Value not found!");
+        }
+
+        function searchNode() {
+            const val = getInput();
+            explain("Search: Traverse nodes until value found.");
+            if (list.includes(val)) {
+                renderList(val);
+                setTimeout(() => renderList(), 1500);
+            } else alert("Value not found!");
+        }
+
+        function reverseList() {
+            list.reverse();
+            explain("Reverse: Reverse pointer direction of list.");
+            renderList();
+        }
+
+        function sortList() {
+            list.sort((a, b) => a - b);
+            explain("Sort: Arrange values in ascending order.");
+            renderList();
+        }
+
+        async function stepTraversal() {
+            explain("Step Traversal: Visiting each node one by one.");
+            const boxes = document.getElementsByClassName("box");
+
+            for (let i = 0; i < boxes.length; i++) {
+                boxes[i].classList.add("traverse");
+                await new Promise(r => setTimeout(r, 600));
+                boxes[i].classList.remove("traverse");
+            }
+        }
+    </script>
+
+</body>
+
+</html>
